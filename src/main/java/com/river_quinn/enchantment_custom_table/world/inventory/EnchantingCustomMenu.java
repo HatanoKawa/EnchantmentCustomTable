@@ -147,7 +147,9 @@ public class EnchantingCustomMenu extends AbstractContainerMenu implements Encha
             public void set(ItemStack stack) {
                 ItemStack oldStack = getItem().copy();
                 super.set(stack);
-                if (!ItemStack.matches(stack, oldStack)) {
+                // Client slot updates also call set(). Rebuilding here would compact the
+                // server's remaining books into the gaps left by previous pickups.
+                if (!world.isClientSide && !ItemStack.matches(stack, oldStack)) {
                     if (!stack.isEmpty()) {
                         genEnchantedBookCache();
                         session.setCurrentPage(0);
@@ -312,7 +314,7 @@ public class EnchantingCustomMenu extends AbstractContainerMenu implements Encha
 
     @Override
     public void broadcastChanges() {
-        if (boundBlockEntity != null && lastInventoryVersion != boundBlockEntity.getInventoryVersion()) {
+        if (!world.isClientSide && boundBlockEntity != null && lastInventoryVersion != boundBlockEntity.getInventoryVersion()) {
             refreshGeneratedSlotsFromTool();
             acknowledgeBoundInventoryVersion();
         }
@@ -361,7 +363,8 @@ public class EnchantingCustomMenu extends AbstractContainerMenu implements Encha
                 suppressGeneratedSlotTakeRemoval = false;
             }
             removeGeneratedBook(generatedBook, cacheIndex);
-            return original;
+            // Vanilla retries quick moves by item type. A refreshed slot holds a new choice.
+            return slot.hasItem() ? ItemStack.EMPTY : original;
         }
 
         if (index < ENCHANTMENT_CUSTOM_TABLE_SLOT_SIZE) {
