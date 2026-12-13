@@ -9,6 +9,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -24,6 +25,38 @@ public abstract class BookInsertionSessionTest {
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test
+    void takingBooksKeepsTheirOriginalSlotsAndTheToolsLastPage() {
+        TableInventory inventory = new TableInventory();
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(Enchantments.SHARPNESS, 3);
+        sword.enchant(Enchantments.MOB_LOOTING, 3);
+        sword.enchant(Enchantments.UNBREAKING, 3);
+        sword.enchant(Enchantments.MENDING, 1);
+        inventory.setItem(0, sword);
+        EnchantingTableSession session = session(inventory, false, false);
+        ItemStack[] initial = new ItemStack[4];
+        for (int i = 0; i < initial.length; i++) {
+            initial[i] = inventory.getItem(2 + i).copy();
+            assertFalse(initial[i].isEmpty());
+        }
+
+        for (int i = 0; i < initial.length; i++) {
+            session.captureCurrentPageSlots();
+            assertTrue(session.removeGeneratedBookAtCacheIndex(initial[i], i).success());
+            for (int j = 0; j < initial.length; j++) {
+                ItemStack expected = j <= i ? ItemStack.EMPTY : initial[j];
+                assertTrue(ItemStack.matches(expected, inventory.getItem(2 + j)));
+            }
+        }
+        assertTrue(inventory.getItem(0).is(Items.DIAMOND_SWORD));
+        assertEquals(0, session.currentPage());
+        assertEquals(1, session.totalPage());
+        inventory.setItem(0, ItemStack.EMPTY);
+        session.refreshGeneratedSlotsFromTool();
+        assertEquals(0, session.totalPage());
     }
 
     @Test
