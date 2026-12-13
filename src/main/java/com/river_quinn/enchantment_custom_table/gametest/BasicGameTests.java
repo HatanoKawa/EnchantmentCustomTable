@@ -855,6 +855,16 @@ public class BasicGameTests {
             assertEnchantmentLevel(helper, menu.getSlot(4).getItem(), sharpness, 1, "Third split book should contain the final unique level");
             assertTrue(helper, menu.getSlot(5).getItem().isEmpty(), "No duplicate split book should be generated");
 
+            player.containerMenu = menu;
+            //? if >=26.1 {
+            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            //?} else {
+            /*menu.clicked(2, 0, ClickType.QUICK_MOVE, player);
+            *///?}
+            assertTrue(helper, player.getInventory().contains(enchantedBook(sharpness, 4)), "Shift-click should take the chosen split book");
+            assertEnchantmentLevel(helper, menu.getSlot(0).getItem(), sharpness, 4, "One Shift-click should subtract only the selected level");
+            assertEnchantmentLevel(helper, menu.getSlot(2).getItem(), sharpness, 2, "The refreshed split option should stay in the table");
+
             helper.succeed();
         } finally {
             config.restore();
@@ -1564,6 +1574,17 @@ public class BasicGameTests {
                 blockEntity.getInventoryVersion() > versionBeforeExport,
                 "Exporting enchantments should mark stored tool enchantments as changed"
         );
+        assertTrue(helper, menu.currentPage == 0 && menu.totalPage == 1,
+                "The stored tool should keep one empty page after export");
+        assertTrue(helper, menu.getSlot(2).getItem().isEmpty(), "Export should clear the generated book");
+
+        menu.exportAllEnchantments();
+        assertTrue(helper, menu.currentPage == 0 && menu.totalPage == 1,
+                "Exporting again should keep the same page");
+        menu.getSlot(0).setByPlayer(ItemStack.EMPTY);
+        menu.exportAllEnchantments();
+        assertTrue(helper, menu.currentPage == 0 && menu.totalPage == 0,
+                "An empty tool slot should have no pages");
 
         helper.succeed();
     }

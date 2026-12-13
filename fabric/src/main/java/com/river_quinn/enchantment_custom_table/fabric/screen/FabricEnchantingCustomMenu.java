@@ -116,7 +116,8 @@ public class FabricEnchantingCustomMenu extends AbstractContainerMenu {
                 suppressGeneratedSlotTakeRemoval = false;
             }
             removeGeneratedBook(generatedBook, index);
-            return original;
+            // Vanilla retries quick moves by item type. A refreshed slot holds a new choice.
+            return slot.hasItem() ? ItemStack.EMPTY : original;
         }
 
         if (index < ENCHANTMENT_CUSTOM_TABLE_SLOT_SIZE) {

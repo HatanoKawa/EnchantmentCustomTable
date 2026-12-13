@@ -330,8 +330,7 @@ public class EnchantingTableSession {
         ItemEnchantments itemEnchantments = enchantments.getEnchantments(toolItemStack);
         if (toolItemStack.is(Items.ENCHANTED_BOOK)) {
             inventory.setStackInSlot(toolSlot, ItemStack.EMPTY);
-            clearCache();
-            clearPage();
+            resetAfterExport();
             return ExportEnchantmentsResult.success(toolItemStack.copy());
         }
         if (!toolItemStack.isEmpty() && !itemEnchantments.isEmpty()) {
@@ -349,14 +348,18 @@ public class EnchantingTableSession {
             if (!replaceToolEnchantments(mutable.toImmutable())) {
                 return ExportEnchantmentsResult.failed();
             }
-            clearCache();
-            clearPage();
+            resetAfterExport();
             return ExportEnchantmentsResult.success(enchantedBook);
         }
 
-        clearCache();
-        clearPage();
+        resetAfterExport();
         return ExportEnchantmentsResult.failed();
+    }
+
+    private void resetAfterExport() {
+        // Rebuild the page count from the remaining tool, just as when reopening the menu.
+        currentPage = 0;
+        clearCache();
     }
 
     private void saveCurrentPageSlots() {

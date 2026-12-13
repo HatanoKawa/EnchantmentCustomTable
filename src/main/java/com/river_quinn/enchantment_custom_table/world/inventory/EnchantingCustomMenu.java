@@ -429,6 +429,10 @@ public class EnchantingCustomMenu extends AbstractContainerMenu implements Encha
 
 		if (isGeneratedSlotIndex(index)) {
 			removeGeneratedBook(itemStackToOperate, enchantmentIndexInCache);
+			// Vanilla retries quick moves by item type. A refreshed slot holds a new choice.
+			if (slot.hasItem()) {
+				return ItemStack.EMPTY;
+			}
 		}
 		return itemstack;
 	}
