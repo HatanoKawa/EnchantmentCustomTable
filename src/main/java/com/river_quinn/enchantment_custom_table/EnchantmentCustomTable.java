@@ -30,7 +30,11 @@ public class EnchantmentCustomTable
         CREATIVE_MODE_TABS.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        //? if >=26.3 {
+        modContainer.registerConfig(localConfigType(), Config.SPEC, MODID + "-common.toml");
+        //?} else {
+        /*modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);*/
+        //?}
 
         //? if >=1.21.9 {
         if (FMLEnvironment.getDist().isClient()) {
@@ -42,6 +46,17 @@ public class EnchantmentCustomTable
             ModConfigScreens.register(modContainer);
         }
     }
+
+    //? if >=26.3 {
+    private static ModConfig.Type localConfigType() {
+        // FML 12.0.8 renamed COMMON to LOCAL. Avoid linking either field directly.
+        try {
+            return ModConfig.Type.valueOf("LOCAL");
+        } catch (IllegalArgumentException ex) {
+            return ModConfig.Type.valueOf("COMMON");
+        }
+    }
+    //?}
 
     private void addCreative(BuildCreativeModeTabContentsEvent event)
     {
